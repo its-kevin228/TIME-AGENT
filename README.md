@@ -2,6 +2,8 @@
 
 Une horloge sombre et épurée, avec des alarmes pour se réveiller en douceur.
 
+L’interface Orbit place l’horloge dans un cadran qui suit les secondes. Les alarmes et le lecteur Nocturne partagent le même espace de travail sur ordinateur et s’empilent sur mobile. **Animations actives** permet de mettre les effets visuels en pause sans couper la musique ni arrêter l’horloge. Le réglage système de réduction des animations est respecté automatiquement ; le mode nuit retire le cadran animé.
+
 ## Démarrer avec Docker
 
 ```sh

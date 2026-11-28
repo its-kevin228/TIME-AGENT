@@ -1,4 +1,6 @@
 const paths: Record<string, string> = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  motion: '<path d="M4 8h5m-7 4h5m-3 4h5"/><circle cx="16" cy="12" r="5"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
   download: '<path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/>',
   moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0e11" />
+    <meta name="theme-color" content="#080c0e" />
     <meta name="description" content="Une horloge épurée et des alarmes aux sonneries progressives, pour prendre le temps et se réveiller en douceur." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -16,11 +16,12 @@
     <div class="app-shell">
       <header class="header">
         <a class="brand" href="/" aria-label="TIME, accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="9"/><path d="M10 11h12M16 11v12"/></svg><span>time<span class="brand-period">.</span></span></a>
-        <nav class="navigation" aria-label="Navigation principale"><a class="nav-link active" href="#main">Horloge</a><a class="nav-link" href="#alarms">Alarmes <span id="alarm-count" class="count">0</span></a></nav>
+        <nav class="navigation" aria-label="Navigation principale"><a class="nav-link active" href="#main"><span data-icon="clock"></span>Horloge</a><a class="nav-link" href="#alarms"><span data-icon="alarm"></span>Alarmes <span id="alarm-count" class="count">0</span></a><a class="nav-link" href="#sleep-player"><span data-icon="music"></span>Ambiance</a></nav>
         <div class="header-actions"><button type="button" class="icon-button" id="install-app" aria-label="Installer TIME" title="Installer TIME"><span data-icon="download"></span></button><button type="button" class="icon-button" id="focus-mode" aria-label="Activer le mode nuit" aria-pressed="false" title="Mode nuit"><span data-icon="moon"></span></button><button type="button" class="icon-button" id="fullscreen" aria-label="Passer en plein écran" title="Plein écran"><span data-icon="maximize"></span></button></div>
       </header>
       <main id="main">
         <section class="clock-stage" aria-label="Heure actuelle">
+          <div class="orbital-dial" aria-hidden="true"><svg class="orbit-svg" viewBox="0 0 1000 480" preserveAspectRatio="none" fill="none"><ellipse class="orbit-outer" cx="500" cy="240" rx="478" ry="218"/><ellipse class="orbit-inner" cx="500" cy="240" rx="450" ry="190"/><path class="orbit-progress" id="orbit-progress" d="M500 22a478 218 0 0 1 0 436a478 218 0 0 1 0-436" pathLength="60" stroke-dasharray="0 60"/><g id="orbit-marker" transform="translate(500 22)"><circle class="orbit-halo" r="12"/><circle class="orbit-point" r="3.5"/></g></svg></div>
           <h1 class="visually-hidden">Le temps, en douceur.</h1>
           <p class="date" id="date">Votre heure locale</p>
           <div class="clock-wrap"><time id="clock" class="clock" aria-label="Chargement de l’heure"><span id="hours">--</span><span class="clock-colon">:</span><span id="minutes">--</span></time><div class="clock-side"><span class="seconds" id="seconds" aria-hidden="true">--</span><span class="period" id="period" hidden>AM</span></div></div>
@@ -29,26 +30,31 @@
           <div class="connection-error" id="connection-error" role="status" hidden>Connexion au stockage partagé… Vos modifications nécessitent le serveur TIME.</div>
           <div class="audio-notice" id="audio-notice" hidden><span data-icon="volume"></span><p>Alarmes partagées sur ce PC. Activez le son dans ce navigateur.</p><button type="button" class="button quiet" id="enable-audio">Activer le son</button></div>
           <button class="button quiet exit-night" id="exit-night" type="button" hidden><span data-icon="sun"></span>Quitter le mode nuit</button>
+          <button type="button" class="motion-control" id="motion-toggle" aria-pressed="false" aria-label="Désactiver les animations"><span data-icon="motion"></span><span id="motion-label">Animations actives</span></button>
         </section>
+        <div class="dashboard">
+        <section class="workspace" id="alarms" aria-labelledby="alarms-title">
+          <div class="alarm-column">
+            <div class="section-heading"><div class="title-with-icon"><span data-icon="alarm"></span><h2 id="alarms-title">Vos alarmes</h2><span class="count" id="list-count">0</span></div><button type="button" class="button primary" id="add-alarm"><span data-icon="plus"></span>Nouvelle alarme</button></div>
+            <div id="alarm-list" class="alarm-list"></div>
+            <div id="empty-state" class="empty-state"><div class="empty-clock"><span data-icon="sunrise"></span></div><p>Votre prochain réveil commence ici.</p><span>Choisissez l’heure. TIME prend le relais en douceur.</span><button type="button" class="text-button" id="add-first">Créer une alarme <span data-icon="plus"></span></button></div>
+          </div>
+        </section>
+        <div class="rest-column">
         <section id="sleep-player" class="sleep-player" data-state="idle" aria-labelledby="music-title">
-          <div class="music-heading"><span data-icon="music"></span><div><h2 id="music-title">Nocturne</h2><p>Une musique douce pour accompagner la nuit.</p></div></div>
+          <div class="music-heading"><div class="music-art" aria-hidden="true"><span class="record-ring"></span><span class="record-center" data-icon="music"></span></div><div><h2 id="music-title">Nocturne</h2><p>Une musique douce pour accompagner la nuit.</p></div><div class="music-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
           <div class="music-controls">
             <div class="music-duration"><label for="music-duration">Durée</label><select id="music-duration"><option value="30">30 min</option><option value="60">1 heure</option><option value="120">2 heures</option><option value="240">4 heures</option><option value="480" selected>8 heures</option></select></div>
             <div class="music-volume"><label for="music-volume">Volume <output id="music-volume-value" for="music-volume">25 %</output></label><input type="range" id="music-volume" min="0" max="100" step="5" value="25" /></div>
             <div class="music-actions"><button type="button" class="button primary" id="music-play" aria-pressed="false"><span data-icon="play"></span><span>Écouter</span></button><button type="button" class="icon-button music-stop" id="music-stop" disabled aria-label="Arrêter la musique"><span data-icon="stop"></span></button></div>
           </div>
           <div class="music-bottom"><p><span id="music-state">Arrêt automatique après</span> <strong id="music-remaining">8 h</strong><span class="music-fade-note">, avec une fin progressive.</span></p><button type="button" class="text-button" id="cinema-mode"><span data-icon="maximize"></span>Grand écran</button></div>
+          <div class="session-track" aria-hidden="true"><span id="session-progress"></span></div>
           <audio id="background-audio" src="/audio/nocturne.wav" preload="none" loop></audio>
         </section>
-        <section class="workspace" id="alarms" aria-labelledby="alarms-title">
-          <div class="alarm-column">
-            <div class="section-heading"><div class="title-with-icon"><span data-icon="alarm"></span><h2 id="alarms-title">Vos alarmes</h2><span class="count" id="list-count">0</span></div><button type="button" class="button primary" id="add-alarm"><span data-icon="plus"></span>Nouvelle alarme</button></div>
-            <div id="alarm-list" class="alarm-list"></div>
-            <div id="empty-state" class="empty-state"><div class="empty-clock"><span data-icon="alarm"></span></div><p>Les bonnes journées commencent doucement.</p><span>Programmez votre premier réveil.</span><button type="button" class="text-button" id="add-first">Créer une alarme <span data-icon="plus"></span></button></div>
-
-          </div>
-          <aside class="sound-column" aria-labelledby="sound-title"><div class="sound-heading"><span data-icon="feather"></span><span>Un réveil à votre rythme</span></div><h2 id="sound-title">En douceur, toujours.</h2><p>Des notes légères. Un volume qui monte progressivement. Juste ce qu’il faut pour ouvrir les yeux.</p><div class="sound-preview"><div class="sound-symbol" aria-hidden="true"><span data-icon="music"></span></div><div><span class="sound-name">Aube</span><span class="sound-caption">Notes aériennes et apaisantes</span></div><button type="button" class="icon-button play-button" id="preview-main" aria-label="Écouter la sonnerie Aube" aria-pressed="false"><span data-icon="play"></span></button></div><div class="gentle-note"><span data-icon="ramp"></span><span>Le son s’éveille avec vous.</span></div></aside>
-        </section>
+        <aside class="sound-column" aria-labelledby="sound-title"><div class="sound-copy"><h2 id="sound-title">Un réveil tout en douceur.</h2><p>Un volume qui monte progressivement, pendant 60 secondes.</p></div><div class="sound-preview"><div class="sound-symbol" aria-hidden="true"><span data-icon="sunrise"></span></div><div><span class="sound-name">Aube</span><span class="sound-caption">Notes aériennes et apaisantes</span></div><button type="button" class="icon-button play-button" id="preview-main" aria-label="Écouter la sonnerie Aube" aria-pressed="false"><span data-icon="play"></span></button></div></aside>
+        </div>
+        </div>
       </main>
       <footer class="footer"><p><span data-icon="info"></span>Gardez cette page ouverte et votre appareil éveillé pour entendre l’alarme.</p><button type="button" class="awake-button" id="stay-awake" aria-pressed="false"><span data-icon="monitor"></span><span id="awake-label">Garder l’écran éveillé</span><span class="mini-switch" aria-hidden="true"></span></button></footer>
       <div class="bottom-note"><span>Le temps, en douceur.</span><span>Votre heure. Votre rythme.</span></div>

@@ -9,6 +9,7 @@ export class AmbiencePlayer {
   private ducked = false;
   private busy = false;
   private generation = 0;
+  private sessionDuration = 480 * 60000;
   private onSettings: (settings: AmbienceSettings) => void;
   private onPlay: () => Promise<void>;
   private notify: (message: string) => void;
@@ -57,7 +58,7 @@ export class AmbiencePlayer {
       await Promise.all([unlock, this.media.play()]);
       if (generation !== this.generation) { this.media.pause(); return; }
       if (this.timer.status === 'paused' && this.timer.remaining > 0) this.timer.resume();
-      else this.timer.start(this.settings.durationMinutes);
+      else { this.sessionDuration = this.settings.durationMinutes * 60000; this.timer.start(this.settings.durationMinutes); }
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({ title: 'Nocturne', artist: 'TIME', album: 'Musique de nuit', artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
         navigator.mediaSession.playbackState = 'playing';
@@ -92,5 +93,8 @@ export class AmbiencePlayer {
     this.element('music-remaining').textContent = running || paused ? remainingLabel(this.timer.remaining) : duration;
     this.element('music-state').textContent = running ? 'Arrêt dans' : paused ? 'En pause' : this.timer.status === 'ended' ? 'Session terminée' : 'Arrêt automatique après';
     this.element('sleep-player').dataset.state = this.timer.status;
+    const elapsed = this.timer.status === 'ended' ? 1 : running || paused
+      ? 1 - this.timer.remaining / this.sessionDuration : 0;
+    this.element('session-progress').style.transform = `scaleX(${Math.max(0, Math.min(1, elapsed))})`;
   }
 }

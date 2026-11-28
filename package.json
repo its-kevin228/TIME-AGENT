@@ -10,7 +10,7 @@
     "server": "node --experimental-strip-types server/index.ts",
     "start": "node --experimental-strip-types server/index.ts",
     "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs && node tests/experience.mjs"
+    "test:browser": "node tests/browser.mjs && node tests/experience.mjs && node tests/design.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/figtree": "^5.2.8",

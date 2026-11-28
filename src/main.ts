@@ -9,6 +9,7 @@ import { AmbiencePlayer } from './ambience.ts';
 import { setupInstall } from './install.ts';
 import { GentleAudio } from './audio.ts';
 import { hydrateIcons, icon } from './icons.ts';
+import { setupVisuals } from './visuals.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -16,6 +17,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return element as T;
 };
 hydrateIcons();
+const visuals = setupVisuals();
 const audio = new GentleAudio();
 let alarms: Alarm[] = [];
 let preferences: Preferences = { format: 24, night: false };
@@ -129,6 +131,7 @@ async function savePreferences(next: Preferences): Promise<void> {
 function updateClock(): void {
   ambience.setDucked(!!ringing || previewing !== null);
   const now = new Date();
+  visuals.update(now);
   const h = now.getHours();
   $('hours').textContent = String(preferences.format === 12 ? (h % 12 || 12) : h).padStart(2, '0');
   $('minutes').textContent = String(now.getMinutes()).padStart(2, '0');
