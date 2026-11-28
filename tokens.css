@@ -86,17 +86,22 @@
   --radius-control: 12px;
   --shadow-dialog: 0 24px 100px #00000060;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23929b9f' stroke-width='1.5'/%3E%3C/svg%3E");
-  --color-orbit: #334842;
-  --color-orbit-inner: #1a2a27;
-  --color-orbit-glow: #a7f0cb1c;
-  --color-orbit-aura: #9fe8bf0b;
-  --color-horizon: #98eac213;
+  --color-player-shade: #9fe8bf0b;
   --color-glass: #111a1cbd;
   --color-record: #20382e;
   --color-record-line: #526d5e;
   --shadow-control: 0 2px 8px #00000026;
   --shadow-surface: 0 12px 40px #0000001a;
-  --shadow-orbit: 0 0 24px #b9ebd14d;
+  --color-led: #f2f4ee;
+  --color-led-off: #141a18;
+  --color-clock-frame: #141917;
+  --color-clock-face: #080b09;
+  --color-clock-edge: #3a413d;
+  --color-clock-inner-edge: #262d28;
+  --color-clock-reflection: #ffffff03;
+  --shadow-clock: inset 0 1px 0 #ffffff14, 0 18px 38px #0000004d, 0 2px 4px #00000080;
+  --shadow-face: inset 0 2px 8px #00000080;
+  --shadow-led: 0 0 2px #ffffff26;
   --radius-panel: 24px;
   --dur-dialog: 280ms;
 }

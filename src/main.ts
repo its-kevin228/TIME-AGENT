@@ -131,7 +131,7 @@ async function savePreferences(next: Preferences): Promise<void> {
 function updateClock(): void {
   ambience.setDucked(!!ringing || previewing !== null);
   const now = new Date();
-  visuals.update(now);
+  visuals.update(now, preferences.format);
   const h = now.getHours();
   $('hours').textContent = String(preferences.format === 12 ? (h % 12 || 12) : h).padStart(2, '0');
   $('minutes').textContent = String(now.getMinutes()).padStart(2, '0');

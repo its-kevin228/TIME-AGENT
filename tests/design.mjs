@@ -11,7 +11,7 @@ const app = createApp(store, './dist');
 await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${app.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, args: ['--mute-audio'] });
-const context = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+const context = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference', timezoneId: 'Africa/Sao_Tome' });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -20,29 +20,43 @@ try {
   await page.clock.install({ time: new Date('2026-11-28T08:30:58Z') });
   await page.goto(base);
   await expect(page.locator('#add-alarm')).toBeEnabled();
-  const marker = page.locator('#orbit-marker');
-  const initial = await marker.getAttribute('transform');
-  await page.clock.runFor(1200);
-  expect(await marker.getAttribute('transform')).not.toBe(initial);
-  await page.clock.runFor(1200);
-  const point = await marker.evaluate(el => {
-    const matrix = el.transform.baseVal.getItem(0).matrix;
-    return { x: matrix.e, y: matrix.f };
-  });
-  expect(point.y).toBeLessThan(30);
+  const display = name => page.locator(`[data-led="${name}"]`);
+  await expect(display('hours')).toHaveAttribute('data-value', '08');
+  await expect(display('minutes')).toHaveAttribute('data-value', '30');
+  await expect(display('seconds')).toHaveAttribute('data-value', '58');
+  await expect(display('day')).toHaveAttribute('data-value', '28');
+  await expect(display('month')).toHaveAttribute('data-value', '11');
+  expect(await display('hours').locator('.led-lit.is-lit').count()).toBe(13);
+  await page.clock.runFor(2400);
+  await expect(display('minutes')).toHaveAttribute('data-value', '31');
+  await expect(display('seconds')).toHaveAttribute('data-value', '00');
+  await page.clock.setSystemTime(new Date('2026-11-28T13:00:00Z'));
+  await page.locator('#format-12').click();
+  await expect(display('hours')).toHaveAttribute('data-value', '01');
+  await expect(page.locator('#period')).toHaveText('PM');
+  await page.locator('#format-24').click();
+  await expect(display('hours')).toHaveAttribute('data-value', '13');
+  await expect(page.locator('#period')).toBeHidden();
+  await page.clock.setSystemTime(new Date('2026-11-30T23:59:59Z'));
+  await page.clock.runFor(1500);
+  await expect(display('hours')).toHaveAttribute('data-value', '00');
+  await expect(display('day')).toHaveAttribute('data-value', '01');
+  await expect(display('month')).toHaveAttribute('data-value', '12');
+  await page.clock.setSystemTime(new Date('2026-11-28T08:30:00Z'));
+  await page.clock.runFor(500);
   await page.locator('#motion-toggle').click();
   await expect(page.locator('#motion-toggle')).toHaveAttribute('aria-pressed', 'true');
-  const held = await marker.getAttribute('transform');
   const seconds = await page.locator('#seconds').textContent();
   await page.clock.runFor(2000);
-  expect(await marker.getAttribute('transform')).toBe(held);
   expect(await page.locator('#seconds').textContent()).not.toBe(seconds);
+  await expect(display('seconds')).toHaveAttribute('data-value', await page.locator('#seconds').textContent());
+  expect(await page.locator('.led-lit').first().evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
   await page.locator('#add-alarm').click();
   await expect(page.locator('#alarm-editor')).toBeVisible();
   expect(await page.locator('#alarm-editor').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  console.log('PASS live seconds orbit across minute rollover; pause stops motion but preserves the digital clock');
+  console.log('PASS actual LED segments, 12/24-hour formats, minute/month rollover and clock updates while animations are paused');
 
   await page.locator('#music-play').click();
   await expect(page.locator('#sleep-player')).toHaveAttribute('data-state', 'playing');
@@ -64,7 +78,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('#motion-toggle')).toBeDisabled();
   await expect(page.locator('#motion-label')).toHaveText('Animations réduites');
-  expect(await marker.evaluate(el => getComputedStyle(el).display)).toBe('none');
+  expect(await page.locator('.led-lit').first().evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#motion-toggle')).toBeEnabled();
   await expect(page.locator('#motion-toggle')).toHaveAttribute('aria-pressed', 'false');
@@ -82,7 +96,7 @@ try {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if ([375, 1440].includes(width)) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      await page.screenshot({ path: `test-results/orbit-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/led-${width}.png`, fullPage: true });
     }
   }
   await page.setViewportSize({ width: 375, height: 844 });
@@ -91,7 +105,7 @@ try {
   await page.locator('#add-alarm').click();
   await expect(page.locator('#alarm-editor')).toBeVisible();
   await expect.poll(() => page.locator('#alarm-editor').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
-  await page.screenshot({ path: 'test-results/orbit-editor-mobile.png' });
+  await page.screenshot({ path: 'test-results/led-editor-mobile.png' });
   await page.keyboard.press('Escape');
   await expect(page.locator('#alarm-editor')).not.toBeVisible();
   expect(errors).toEqual([]);
